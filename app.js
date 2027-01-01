@@ -1172,7 +1172,7 @@ dom.mobileMenu.querySelectorAll(".nav-link").forEach((link) => {
 /* ═══════════════════════════════════════
    MAPPA INTERATTIVA – GLOBALE
    20 capoluoghi IT + capitali EU + metropoli mondo
-   + RainViewer layer live + zoom anti-caos
+   + zoom anti-caos
 ═══════════════════════════════════════ */
 const CAPOLUOGHI = [
   { name: "Roma", lat: 41.8919, lon: 12.5113 },
@@ -1268,7 +1268,6 @@ let italiaMap = null;
 let mapMarkers = [];
 let mapMarkersEU = [];
 let mapMarkersMondo = [];
-let rainviewerLayer = null;
 
 async function fetchCapoluogoDay(cap, dayIdx) {
   const params = new URLSearchParams({
@@ -1400,26 +1399,6 @@ function applyZoomVisibility(zoom) {
   }
 }
 
-async function addRainViewerLayer() {
-  try {
-    const res = await fetch(
-      "https://api.rainviewer.com/public/weather-maps.json",
-    );
-    const data = await res.json();
-    const frames = data.radar?.past;
-    if (!frames || !frames.length) return;
-    const latest = frames[frames.length - 1];
-    const tileUrl = `https://tilecache.rainviewer.com${latest.path}/256/{z}/{x}/{y}/2/1_1.png`;
-    rainviewerLayer = L.tileLayer(tileUrl, {
-      opacity: 0.5,
-      attribution: '&copy; <a href="https://rainviewer.com">RainViewer</a>',
-    });
-    rainviewerLayer.addTo(italiaMap);
-  } catch (e) {
-    console.warn("RainViewer non disponibile:", e);
-  }
-}
-
 function initMap() {
   if (italiaMap) return;
   if (typeof L === "undefined") return;
@@ -1441,7 +1420,6 @@ function initMap() {
     },
   ).addTo(italiaMap);
 
-  addRainViewerLayer();
   buildStaticMarkers();
   updateMapMarkers(0);
 
@@ -1484,9 +1462,6 @@ function initMap() {
         e.preventDefault();
         scrollToEl(document.getElementById("map-heading").closest("section"));
         setTimeout(() => italiaMap && italiaMap.flyTo([20.0, 0.0], 2), 400);
-      } else if (txt === "Radar") {
-        e.preventDefault();
-        scrollToEl(document.getElementById("map-heading").closest("section"));
       } else if (txt === "Allerte") {
         e.preventDefault();
         const allerteSection = document.getElementById("allerte");
