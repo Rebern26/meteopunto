@@ -1292,19 +1292,21 @@ async function fetchCapoluogoDay(cap, dayIdx) {
 function createMarker(cap, temp, code) {
   const markerCond = wmoToCondition(code);
   const isMobile = window.innerWidth < 768;
-  const iconSize = isMobile ? "1.4rem" : "1.8rem";
-  const tempSize = isMobile ? "10px" : "12px";
+  const circleSize = isMobile ? 28 : 34;
+  const iconSize = isMobile ? "16px" : "20px";
+  const labelSize = isMobile ? "11px" : "12px";
 
   const icon = L.divIcon({
     className: "",
-    html: `<div style="display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.25));">
-      <span style="font-size:${iconSize};line-height:1">${markerCond.icon}</span>
-      <span style="font-size:${tempSize};font-weight:700;color:#1a1a2e;background:rgba(255,255,255,0.85);border-radius:6px;padding:1px 4px;line-height:1.3;">${temp}°</span>
+    html: `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;">
+      <span style="box-sizing:border-box;flex:none;width:${circleSize}px;height:${circleSize}px;display:flex;align-items:center;justify-content:center;font-size:${iconSize};line-height:1;background:#fff;border:1px solid #b0b8c1;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,0.25);">${markerCond.icon}</span>
+      <span style="font-size:${labelSize};font-weight:700;color:#1a1a2e;background:#fff;border-radius:6px;padding:1px 5px;line-height:1.3;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,0.25);">${cap.name} ${temp}°</span>
     </div>`,
-    iconAnchor: [12, 12],
+    iconSize: [circleSize, circleSize],
+    iconAnchor: [circleSize / 2, circleSize / 2],
   });
 
-  const marker = L.marker([cap.lat, cap.lon], { icon });
+  const marker = L.marker([cap.lat, cap.lon], { icon, riseOnHover: true });
   const popupCond = wmoToCondition(code);
   marker.bindPopup(
     `
