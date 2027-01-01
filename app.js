@@ -1289,24 +1289,36 @@ async function fetchCapoluogoDay(cap, dayIdx) {
   }
 }
 
-function createMarker(cap, temp, code) {
+// La mappa parte a zoom 5: il nome della città compare 2 livelli dopo
+const ZOOM_NOMI_CITTA = 7;
+
+function createCityIcon(cap, temp, code, zoom) {
   const markerCond = wmoToCondition(code);
   const isMobile = window.innerWidth < 768;
-  const circleSize = isMobile ? 28 : 34;
-  const iconSize = isMobile ? "16px" : "20px";
-  const labelSize = isMobile ? "11px" : "12px";
+  const showName = zoom >= ZOOM_NOMI_CITTA;
+  const circleSize = !showName ? 24 : isMobile ? 28 : 34;
+  const iconSize = !showName ? "14px" : isMobile ? "16px" : "20px";
+  const labelSize = !showName || isMobile ? "11px" : "12px";
+  const label = showName ? `${cap.name} ${temp}°` : `${temp}°`;
 
-  const icon = L.divIcon({
+  return L.divIcon({
     className: "",
     html: `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;">
       <span style="box-sizing:border-box;flex:none;width:${circleSize}px;height:${circleSize}px;display:flex;align-items:center;justify-content:center;font-size:${iconSize};line-height:1;background:#fff;border:1px solid #b0b8c1;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,0.25);">${markerCond.icon}</span>
-      <span style="font-size:${labelSize};font-weight:700;color:#1a1a2e;background:#fff;border-radius:6px;padding:1px 5px;line-height:1.3;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,0.25);">${cap.name} ${temp}°</span>
+      <span style="font-size:${labelSize};font-weight:700;color:#1a1a2e;background:#fff;border-radius:6px;padding:1px 5px;line-height:1.3;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,0.25);">${label}</span>
     </div>`,
     iconSize: [circleSize, circleSize],
     iconAnchor: [circleSize / 2, circleSize / 2],
   });
+}
 
-  const marker = L.marker([cap.lat, cap.lon], { icon, riseOnHover: true });
+function createMarker(cap, temp, code) {
+  const marker = L.marker([cap.lat, cap.lon], {
+    icon: createCityIcon(cap, temp, code, italiaMap.getZoom()),
+    riseOnHover: true,
+  });
+  marker.updateIconForZoom = (zoom) =>
+    marker.setIcon(createCityIcon(cap, temp, code, zoom));
   const popupCond = wmoToCondition(code);
   marker.bindPopup(
     `
@@ -1393,7 +1405,10 @@ function applyZoomVisibility(zoom) {
     if (italiaMap.hasLayer(m)) italiaMap.removeLayer(m);
   });
   if (zoom >= 5) {
-    mapMarkers.forEach((m) => m.addTo(italiaMap));
+    mapMarkers.forEach((m) => {
+      m.updateIconForZoom(zoom);
+      m.addTo(italiaMap);
+    });
   } else if (zoom === 4) {
     mapMarkersEU.forEach((m) => m.addTo(italiaMap));
   } else {
